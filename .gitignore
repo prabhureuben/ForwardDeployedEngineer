@@ -1,0 +1,16 @@
+# Virtual environment (recreate with: python -m venv .venv)
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Runtime files created by the homework APIs
+*.tmp
+*_id_counter.txt
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

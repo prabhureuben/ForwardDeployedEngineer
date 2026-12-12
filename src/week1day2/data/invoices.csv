@@ -1,0 +1,6 @@
+invoice_id,vendor_name,amount,status
+INV-101,ABC Ltd,85000,PENDING
+INV-102,XYZ Corp,142500,PENDING
+INV-103,Delta Ltd,,PAID
+INV-104,Nova Inc,550000,PENDING
+INV-105,Sigma Systems,75000,PENDING
