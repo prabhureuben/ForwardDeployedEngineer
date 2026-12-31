@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<!-- DOCTYPE tells the browser this is a modern HTML5 document.
+     It must be the very first line; without it, browsers fall back to an old "quirks" mode. -->
+
+<!-- basic.html
+     An invoice page with two sections:
+       1. a form to create an invoice (text boxes, dropdown, radio buttons, checkbox, button)
+       2. a table listing the invoices (hard-coded for now)
+
+     HTML = the STRUCTURE and content (what is on the page)
+     CSS  = the STYLE (how it looks), written in the <style> tag below
+
+     Comments like this one are written between the comment-start and comment-end markers.
+     The browser ignores them; they are only for people reading the code. -->
+
+<!-- <html> wraps the whole document. lang="en" tells browsers and screen readers
+     the page is in English (used for pronunciation, translation and search engines). -->
+<html lang="en">
+
+<!-- ================= HEAD =================
+     The head is NOT shown on the page. It holds information ABOUT the page:
+     meta data, the title (shown on the browser tab) and the CSS styles. -->
+<head>
+    <!-- charset: supports all characters (₹, é, etc.) -->
+    <meta charset="UTF-8">
+    <!-- viewport: makes the page scale properly on mobile screens.
+         width=device-width -> use the phone's real screen width
+         initial-scale=1.0  -> start without zooming in or out -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- description: a short summary that search engines may show under the page link -->
+    <meta name="description" content="Invoice management - create and list invoices">
+    <!-- title: the text on the browser tab and in bookmarks -->
+    <title>Invoice Management</title>
+
+    <!-- Internal CSS: styles written inside a <style> tag in the head.
+         Every CSS rule has the form:
+             selector {
+                 property: value;
+             }
+         The selector chooses WHICH elements; the properties say HOW they look.
+         CSS comments use a different syntax from HTML comments: slash-star ... star-slash. -->
+    <style>
+        /* "body" selector: applies to the whole page */
+        body {
+            /* A list of fonts: if Arial is not installed, try Helvetica, then any sans-serif font */
+            font-family: Arial, Helvetica, sans-serif;
+            /* Colours as hex codes: #RRGGBB (red, green, blue, each 00 to ff).
+               #f4f6f8 = very light grey; #333 is short for #333333 = dark grey (softer than black) */
+            background-color: #f4f6f8;
+            color: #333;            /* "color" = TEXT colour */
+            margin: 0;              /* remove the browser's default gap around the page */
+        }
+
+        /* <header> element: the blue bar at the top.
+           A tag name on its own (header, h1, table...) is a TYPE selector: it matches every such tag. */
+        header {
+            background-color: #1f4e79;  /* dark blue */
+            color: white;               /* named colours also work */
+            /* padding = space INSIDE the element, between its border and its content */
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;          /* margin = space OUTSIDE the element; h1 has a default margin */
+            font-size: 28px;    /* px = pixels */
+        }
+
+        /* h2 = the section headings ("Create Invoice", "All Invoices") */
+        h2 {
+            color: #1f4e79;
+            /* border shorthand: width, style, colour -> a blue underline */
+            border-bottom: 2px solid #1f4e79;
+            padding-bottom: 5px;    /* gap between the text and the underline */
+        }
+
+        /* Each <section> looks like a white card */
+        section {
+            background-color: white;
+            max-width: 800px;       /* never wider than 800px, but can shrink on small screens */
+            /* Two values = top/bottom, then left/right.
+               "auto" left/right splits the free space equally, which centers the card. */
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 8px;     /* rounded corners */
+            /* box-shadow: x-offset, y-offset, blur, colour.
+               rgba(0, 0, 0, 0.1) = black at 10% opacity -> a soft shadow below the card */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ".form-group" is a CLASS selector: matches every element with class="form-group".
+           The dot (.) means "class". A class can be reused on many elements. */
+        .form-group {
+            margin-bottom: 15px;    /* space between one field and the next */
+        }
+
+        /* ">" is the CHILD selector: a <label> that sits DIRECTLY inside a .form-group.
+           display: block puts each label on its own line above its input
+           (labels are "inline" by default, meaning they sit on the same line as other things). */
+        .form-group > label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Attribute selectors: style only text and number inputs, plus dropdowns.
+           input[type="text"] = an <input> whose type attribute is "text".
+           Commas list several selectors that share the same rules. */
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;            /* as wide as the card */
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* padding stays INSIDE the 100% width */
+        }
+
+        /* Labels for radio buttons / checkboxes sit next to their input.
+           The selector must be MORE SPECIFIC than ".form-group > label" above,
+           otherwise that rule wins and puts these labels on their own line.
+           ".form-group > label.inline-label" = 2 classes + 1 tag, which beats 1 class + 1 tag.
+           (label.inline-label, with no space, means a <label> that ALSO has class="inline-label".) */
+        .form-group > label.inline-label {
+            display: inline;
+            margin-right: 15px;     /* gap before the next radio button */
+            font-weight: normal;
+        }
+
+        button {
+            background-color: #1f4e79;
+            color: white;
+            border: none;           /* remove the browser's default grey border */
+            /* Two values = top/bottom 10px, left/right 20px */
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;        /* hand cursor on hover */
+            font-size: 15px;
+        }
+
+        /* :hover is a pseudo-class: applies while the mouse is over the button */
+        button:hover {
+            background-color: #163a5c;  /* a slightly darker blue */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse; /* merge cell borders into single lines */
+        }
+
+        /* th = header cells, td = data cells; both get the same borders and spacing */
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        /* The heading row gets the same blue as the page header */
+        thead {
+            background-color: #1f4e79;
+            color: white;
+        }
+
+        /* A space between selectors means "inside": a <tr> anywhere inside <tbody>.
+           nth-child(even): every 2nd row gets a light background (zebra stripes),
+           which makes long rows easier to follow with the eye. */
+        tbody tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* Highlight the row under the mouse */
+        tbody tr:hover {
+            background-color: #e1ecf7;
+        }
+
+        /* Right-align numbers so the digits line up.
+           This class rule beats the "th, td { text-align: left }" rule above,
+           because a class is more specific than a tag. */
+        .amount {
+            text-align: right;
+        }
+
+        /* Coloured status labels */
+        .status-pending {
+            color: #b36b00;         /* amber = still to be paid */
+            font-weight: bold;
+        }
+
+        .status-paid {
+            color: #2e7d32;         /* green = done */
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<!-- ================= BODY =================
+     Everything inside body is visible on the page. -->
+<body>
+
+    <!-- <header> is a semantic tag for the top of the page.
+         "Semantic" tags (header, section, ...) describe the MEANING of their content.
+         They look the same as a plain <div> unless styled, but they help screen readers,
+         search engines and other developers understand the page structure. -->
+    <header>
+        <!-- h1 = the main heading. Use one h1 per page; h2 to h6 are smaller sub-headings. -->
+        <h1>Invoice Management</h1>
+    </header>
+
+    <!-- ========== SECTION 1: Create invoice form ========== -->
+    <!-- <section> groups related content that has its own heading -->
+    <section>
+        <h2>Create Invoice</h2>
+
+        <!-- <form> collects user input and sends it when submitted.
+             action: where the data is sent (none yet, "#" stays on this page)
+             method: how it is sent (POST for creating data)
+             Later, action could point to the FastAPI POST /invoices endpoint. -->
+        <form action="#" method="post">
+
+            <!-- Each div groups one label with its input.
+                 <div> is a general-purpose container with no meaning of its own;
+                 here it exists so CSS (.form-group) can space the fields evenly. -->
+            <div class="form-group">
+                <!-- "for" on the label matches the input's "id",
+                     so clicking the label puts the cursor in the input -->
+                <label for="invoice_id">Invoice ID</label>
+                <!-- <input> has no closing tag: it is a "void" (empty) element.
+                     type="text"  -> a single-line text box
+                     id           -> a unique name on the page (used by the label and by CSS/JavaScript)
+                     name         -> the key the value is sent under when the form is submitted
+                     placeholder  -> grey hint text, shown only while the box is empty
+                     required     -> the browser blocks submitting while this is empty -->
+                <input type="text" id="invoice_id" name="invoice_id" placeholder="e.g. INV-106" required>
+            </div>
+
+            <div class="form-group">
+                <label for="vendor_name">Vendor Name</label>
+                <input type="text" id="vendor_name" name="vendor_name" placeholder="e.g. ABC Ltd" required>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount (₹)</label>
+                <!-- type="number" only accepts numbers (and shows up/down arrows)
+                     min="0"      -> blocks negative values
+                     step="0.01"  -> allows two decimal places (paise); without it only whole numbers are valid -->
+                <input type="number" id="amount" name="amount" min="0" step="0.01" placeholder="e.g. 85000" required>
+            </div>
+
+            <!-- DROPDOWN: <select> with <option> choices.
+                 The text between the option tags is what the user SEES;
+                 value="..." is what is SENT when the form is submitted. -->
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <!-- value="" with disabled + selected = a placeholder the user must change.
+                         Because its value is empty, "required" forces a real choice. -->
+                    <option value="" disabled selected>-- Select a category --</option>
+                    <option value="SERVICES">Services</option>
+                    <option value="HARDWARE">Hardware</option>
+                    <option value="SOFTWARE">Software</option>
+                    <option value="CONSULTING">Consulting</option>
+                </select>
+            </div>
+
+            <!-- RADIO BUTTONS: the same "name" groups them, so only ONE can be chosen.
+                 Each has its own "id" (for its label) and its own "value" (what is sent). -->
+            <div class="form-group">
+                <!-- This label has no "for": it is a heading for the whole group, not one input -->
+                <label>Status</label>
+                <!-- "checked" pre-selects this option when the page loads -->
+                <input type="radio" id="status_pending" name="status" value="PENDING" checked>
+                <!-- class="inline-label" -> keeps the label on the same line as its radio button (see CSS) -->
+                <label for="status_pending" class="inline-label">Pending</label>
+
+                <input type="radio" id="status_paid" name="status" value="PAID">
+                <label for="status_paid" class="inline-label">Paid</label>
+            </div>
+
+            <!-- CHECKBOX: an independent yes/no choice (sent only when ticked).
+                 When ticked, the form sends is_urgent=yes; when not ticked, nothing is sent.
+                 Unlike radio buttons, several checkboxes can be ticked at once. -->
+            <div class="form-group">
+                <input type="checkbox" id="is_urgent" name="is_urgent" value="yes">
+                <label for="is_urgent" class="inline-label">Mark as urgent</label>
+            </div>
+
+            <!-- BUTTON: type="submit" sends the form.
+                 The browser first checks every "required", "min" and "type" rule,
+                 and shows a message on the first field that fails. -->
+            <div class="form-group">
+                <button type="submit">Create Invoice</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- ========== SECTION 2: Table of invoices ========== -->
+    <section>
+        <h2>All Invoices</h2>
+
+        <!-- A table is built row by row:
+               <table>
+                 <thead>  heading row(s)
+                 <tbody>  data rows
+               Each row is a <tr>, and each cell in it is a <th> (heading) or <td> (data).
+             thead and tbody let CSS style the heading and the data differently,
+             and help screen readers announce which column a cell belongs to. -->
+        <table>
+            <!-- <thead>: the heading row of the table -->
+            <thead>
+                <tr>                      <!-- tr = table row -->
+                    <th>Invoice ID</th>   <!-- th = header cell (bold by default) -->
+                    <th>Vendor Name</th>
+                    <!-- class="amount" right-aligns this heading to match the numbers below -->
+                    <th class="amount">Amount (₹)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <!-- <tbody>: the data rows (hard-coded for now).
+                 Later, JavaScript could fetch GET /invoices from the FastAPI app
+                 and build these rows automatically. -->
+            <tbody>
+                <tr>
+                    <td>INV-101</td>      <!-- td = data cell -->
+                    <td>ABC Ltd</td>
+                    <!-- Amounts use the Indian number format: 1,42,500 = one lakh forty-two thousand five hundred -->
+                    <td class="amount">85,000.00</td>
+                    <!-- The class decides the colour: status-pending = amber, status-paid = green -->
+                    <td class="status-pending">PENDING</td>
+                </tr>
+                <tr>
+                    <td>INV-102</td>
+                    <td>XYZ Corp</td>
+                    <td class="amount">1,42,500.00</td>
+                    <td class="status-pending">PENDING</td>
+                </tr>
+                <tr>
+                    <td>INV-103</td>
+                    <td>Delta Ltd</td>
+                    <td class="amount">-</td>  <!-- amount is missing in the data -->
+                    <td class="status-paid">PAID</td>
+                </tr>
+                <tr>
+                    <td>INV-104</td>
+                    <td>Nova Inc</td>
+                    <td class="amount">5,50,000.00</td>
+                    <td class="status-pending">PENDING</td>
+                </tr>
+                <tr>
+                    <td>INV-105</td>
+                    <td>Sigma Systems</td>
+                    <td class="amount">75,000.00</td>
+                    <td class="status-pending">PENDING</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+</body>
+</html>

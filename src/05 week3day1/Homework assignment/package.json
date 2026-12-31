@@ -1,0 +1,15 @@
+{
+  "name": "week3day1-homework",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scenario1": "node scenario1-dashboard.ts",
+    "scenario2": "node scenario2-validation.ts",
+    "scenario3": "node scenario3-explorer.ts",
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

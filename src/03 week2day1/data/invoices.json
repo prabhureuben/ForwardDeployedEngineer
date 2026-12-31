@@ -1,0 +1,32 @@
+[
+    {
+        "invoice_id": "INV-101",
+        "vendor_name": "ABC Ltd",
+        "amount": "85000",
+        "status": "PENDING"
+    },
+    {
+        "invoice_id": "INV-102",
+        "vendor_name": "XYZ Corp",
+        "amount": "142500",
+        "status": "PENDING"
+    },
+    {
+        "invoice_id": "INV-103",
+        "vendor_name": "Delta Ltd",
+        "amount": "",
+        "status": "PAID"
+    },
+    {
+        "invoice_id": "INV-104",
+        "vendor_name": "Nova Inc",
+        "amount": "550000",
+        "status": "PENDING"
+    },
+    {
+        "invoice_id": "INV-105",
+        "vendor_name": "Sigma Systems",
+        "amount": "75000",
+        "status": "PENDING"
+    }
+]

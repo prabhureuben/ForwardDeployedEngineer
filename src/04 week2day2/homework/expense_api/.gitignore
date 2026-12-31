@@ -1,0 +1,9 @@
+# Secrets: the real database password lives here
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/

@@ -1,0 +1,170 @@
+# Classroom activity 2 - Week 2 Day 1
+#
+# 1) Create a Pydantic model for an Amazon product listing.
+# 2) Test it with good data and bad data: negative values, zero values, and
+#    leaving out the optional field.
+
+# BaseModel:       parent class that gives the model its validation behaviour.
+# Field:           adds extra rules to a field (gt, ge, le, default, description).
+# ValidationError: the error Pydantic raises when data doesn't fit the model.
+from pydantic import BaseModel, Field, ValidationError
+
+# Optional[int] means "an int or None".
+from typing import Optional
+
+
+# ---------------------------------------------------------------------------
+# 1) The Pydantic model
+# ---------------------------------------------------------------------------
+class ProductListing(BaseModel):
+    # Required (no default). gt=0 means "greater than 0", so 0 and negative IDs fail.
+    product_id: int = Field(gt=0, description="Unique product ID, must be greater than zero")
+
+    # Required. A price of 0 or less is not a valid listing.
+    amount: int = Field(gt=0, description="Price of the product, must be greater than zero")
+
+    # Required. At least 1 item must be listed.
+    quantity: int = Field(gt=0, description="Number of items in stock, must be greater than zero")
+
+    # Optional: default=None means it can be left out, and Optional[int] means
+    # it can also be set to None on purpose.
+    # When a value IS given, ge=1 ("greater than or equal to 1") and
+    # le=5 ("less than or equal to 5") keep it in the range 1-5.
+    review_count: Optional[int] = Field(default=None, ge=1, le=5,
+                                        description="Review rating from 1 to 5 (optional)")
+
+    # Required text field.
+    description: str = Field(description="Product description")
+
+
+# ---------------------------------------------------------------------------
+# Helper to test one record
+# ---------------------------------------------------------------------------
+def test_product(label, data):
+    """Try to build a ProductListing from data and print the result or the errors."""
+    # try/except catches the error for this record and moves on to the next,
+    # instead of stopping the program at the first bad record.
+    try:
+        # **data unpacks the dict into keyword arguments, e.g.
+        # ProductListing(product_id=1001, amount=499, ...).
+        product = ProductListing(**data)
+        print(f"[VALID]   {label}")
+        print(f"          {product}")
+    except ValidationError as e:
+        print(f"[INVALID] {label}")
+        # e.errors() returns a list with one dict per failing field.
+        # 'loc' is the field name, 'msg' is the reason, 'input' is the bad value.
+        for error in e.errors():
+            field = error['loc'][0]
+            print(f"          {field}: {error['msg']} (got {error['input']!r})")
+    print()
+
+
+# ---------------------------------------------------------------------------
+# 2a) Good data - all of these should be VALID
+# ---------------------------------------------------------------------------
+print("=== Good data ===\n")
+
+# Every field given, review_count inside 1-5.
+test_product("all fields, review_count=4", {
+    "product_id": 1001,
+    "amount": 499,
+    "quantity": 10,
+    "review_count": 4,
+    "description": "Wireless mouse",
+})
+
+# Optional works: review_count left out entirely, so it becomes None.
+test_product("review_count left out (optional)", {
+    "product_id": 1002,
+    "amount": 1299,
+    "quantity": 5,
+    "description": "Bluetooth headphones",
+})
+
+# Optional works: review_count set to None on purpose.
+test_product("review_count = None (optional)", {
+    "product_id": 1003,
+    "amount": 299,
+    "quantity": 20,
+    "review_count": None,
+    "description": "USB cable",
+})
+
+# Edges of the range: 1 and 5 are allowed because ge/le include the limit.
+test_product("review_count = 1 (lowest allowed)", {
+    "product_id": 1004, "amount": 150, "quantity": 3,
+    "review_count": 1, "description": "Phone case",
+})
+test_product("review_count = 5 (highest allowed)", {
+    "product_id": 1005, "amount": 2500, "quantity": 2,
+    "review_count": 5, "description": "Smart watch",
+})
+
+# Type conversion: Pydantic turns the numeric string "799" into the int 799.
+test_product("amount as numeric string '799'", {
+    "product_id": 1006, "amount": "799", "quantity": 8,
+    "description": "Keyboard",
+})
+
+
+# ---------------------------------------------------------------------------
+# 2b) Bad data - all of these should be INVALID
+# ---------------------------------------------------------------------------
+print("=== Bad data ===\n")
+
+# Negative values: fail gt=0 (error: greater than 0).
+test_product("negative amount", {
+    "product_id": 2001, "amount": -100, "quantity": 5,
+    "description": "Laptop stand",
+})
+test_product("negative quantity", {
+    "product_id": 2002, "amount": 350, "quantity": -3,
+    "description": "Desk lamp",
+})
+test_product("negative product_id", {
+    "product_id": -1, "amount": 350, "quantity": 3,
+    "description": "Notebook",
+})
+
+# Zero values: gt=0 is strict, so 0 itself fails too.
+test_product("zero amount", {
+    "product_id": 2003, "amount": 0, "quantity": 5,
+    "description": "Pen set",
+})
+test_product("zero quantity", {
+    "product_id": 2004, "amount": 99, "quantity": 0,
+    "description": "Sticky notes",
+})
+test_product("zero product_id", {
+    "product_id": 0, "amount": 99, "quantity": 1,
+    "description": "Eraser",
+})
+
+# Optional field given, but outside 1-5: optional means "may be left out",
+# not "any value is allowed".
+test_product("review_count = 0 (below range)", {
+    "product_id": 2005, "amount": 450, "quantity": 4,
+    "review_count": 0, "description": "Water bottle",
+})
+test_product("review_count = 6 (above range)", {
+    "product_id": 2006, "amount": 450, "quantity": 4,
+    "review_count": 6, "description": "Water bottle",
+})
+
+# Required field missing: description has no default (error: Field required).
+test_product("description missing", {
+    "product_id": 2007, "amount": 600, "quantity": 2,
+})
+
+# Wrong type: "ten" can't be converted to an int, and 2.5 isn't a whole number.
+test_product("quantity = 'ten', amount = 2.5", {
+    "product_id": 2008, "amount": 2.5, "quantity": "ten",
+    "description": "Coffee mug",
+})
+
+# Several mistakes at once: Pydantic reports every failing field, not just the first.
+test_product("many errors in one record", {
+    "product_id": 0, "amount": -50, "quantity": 0,
+    "review_count": 10,
+})

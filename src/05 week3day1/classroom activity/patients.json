@@ -1,0 +1,52 @@
+[
+  {
+    "patientId": 1,
+    "name": "John Doe",
+    "age": 67,
+    "medicalHistory": {
+      "type": "Diabetes",
+      "fromWhen": "2015-03-10T00:00:00.000Z",
+      "familyHistory": true
+    }
+  },
+  {
+    "patientId": 2,
+    "name": "Jane Smith",
+    "age": 45,
+    "medicalHistory": {
+      "type": "Hypertension",
+      "fromWhen": "2020-07-22T00:00:00.000Z",
+      "familyHistory": false
+    }
+  },
+  {
+    "patientId": 3,
+    "name": "Ravi Kumar",
+    "age": 60,
+    "medicalHistory": {
+      "type": "None",
+      "fromWhen": null,
+      "familyHistory": false
+    }
+  },
+  {
+    "patientId": 4,
+    "name": "Mary Thomas",
+    "age": 72,
+    "medicalHistory": {
+      "type": "Asthma",
+      "fromWhen": "1998-11-05T00:00:00.000Z",
+      "familyHistory": true
+    }
+  },
+  {
+    "patientId": 5,
+    "name": "Jinu Thomas",
+    "age": 45,
+    "medicalHistory": {
+      "type": "Diabetes",
+      "fromWhen": "2026-11-06T00:00:00.000Z",
+      "familyHistory": true
+    }
+  }
+]

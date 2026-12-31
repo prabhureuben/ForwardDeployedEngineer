@@ -1,0 +1,5 @@
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4
+psycopg[binary]==3.3.11
+python-dotenv==1.2.4

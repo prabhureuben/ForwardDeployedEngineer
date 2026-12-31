@@ -1,0 +1,62 @@
+[
+    {
+        "invoice_id": "INV-101",
+        "vendor_name": "ABC Ltd",
+        "amount": "85000",
+        "status": "PENDING",
+        "address": {
+            "street": "123 Main St",
+            "city": "Metropolis",
+            "state": "NY",
+            "zip": "10001"
+        }    
+    },
+    {
+        "invoice_id": "INV-102",
+        "vendor_name": "XYZ Corp",
+        "amount": "142500",
+        "status": "PENDING",
+        "address": {
+            "street": "456 Oak Ave",
+            "city": "Gotham",
+            "state": "CA",
+            "zip": "90210"
+        }   
+    },
+    {
+        "invoice_id": "INV-103",
+        "vendor_name": "Delta Ltd",
+        "amount": "",
+        "status": "PAID",
+        "address": {
+            "street": "789 Pine Rd",
+            "city": "Star City",
+            "state": "TX",
+            "zip": "73301"
+        }
+    },
+    {
+        "invoice_id": "INV-104",
+        "vendor_name": "Nova Inc",
+        "amount": "550000",
+        "status": "PENDING",
+        "address": {
+            "street": "101 Elm St",
+            "city": "Coast City",
+            "state": "FL",
+            "zip": "33101"
+        }
+    },
+    {
+        "invoice_id": "INV-105",
+        "vendor_name": "Sigma Systems",
+        "amount": "75000",
+        "status": "PENDING",
+        "address": {
+            "street": "202 Maple Dr",
+            "city": "River City",
+            "state": "WA",
+            "zip": "98052"
+        }
+    }
+]

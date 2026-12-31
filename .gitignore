@@ -5,6 +5,9 @@
 __pycache__/
 *.pyc
 
+# Secrets (database passwords, API keys)
+.env
+
 # Runtime files created by the homework APIs
 *.tmp
 *_id_counter.txt

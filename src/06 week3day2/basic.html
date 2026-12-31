@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Management</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      margin: 40px;
+    }
+    h1 { color: #333; }
+    section {
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    #invoice-form div { margin-bottom: 15px; }
+    input, select, button { font-family: inherit; }
+    button {
+      background-color: #007a50;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    #message, #form-message { color: red; }
+    #form-message.success { color: #007a50; }
+  </style>
+</head>
+<body>
+  <h1>Invoice Management</h1>
+
+  <section id="invoice-section">
+    <h2>Add a New Invoice</h2>
+    <form id="invoice-form">
+      <div>
+        <label for="invoice_id">Invoice ID:</label>
+        <input type="text" id="invoice_id" name="invoice_id" required>
+      </div>
+      <div>
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" name="amount" min="0" step="0.01" required>
+      </div>
+      <div>
+        <label for="vendor_name">Vendor Name:</label>
+        <input type="text" id="vendor_name" name="vendor_name" required>
+      </div>
+      <div>
+        <label for="status">Status:</label>
+        <select id="status" name="status" required>
+          <option value="">Select Status</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+      <button type="submit">Add Invoice</button>
+      <p id="form-message" role="status"></p>
+    </form>
+  </section>
+
+  <section id="invoice-list">
+    <h2>Invoices</h2>
+    <p id="message"></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice ID</th>
+          <th>Amount</th>
+          <th>Vendor Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="invoice-table-body"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const API_URL = 'http://127.0.0.1:8000/invoices';
+
+    function loadInvoices() {
+      const tableBody = document.getElementById('invoice-table-body');
+      const message = document.getElementById('message');
+
+      fetch(API_URL)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`API returned ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          message.textContent = '';
+          tableBody.innerHTML = '';   // clear old rows
+
+          data.forEach(invoice => {
+            const row = document.createElement('tr');
+            const values = [
+              invoice.invoice_id,
+              invoice.amount,
+              invoice.vendor_name,
+              invoice.status
+            ];
+            values.forEach(value => {
+              const cell = document.createElement('td');
+              cell.textContent = value;
+              row.appendChild(cell);
+            });
+            tableBody.appendChild(row);
+          });
+        })
+        .catch(error => {
+          console.error('Error fetching invoices:', error);
+          message.textContent = 'Could not load invoices.';
+        });
+    }
+
+    // Load the table when the page opens
+    document.addEventListener('DOMContentLoaded', loadInvoices);
+
+    // Send the form to the API (POST /invoices), then refresh the table
+    document.getElementById('invoice-form').addEventListener('submit', event => {
+      event.preventDefault();         // stop the page reloading
+
+      const form = event.target;
+      const button = form.querySelector('button');
+      const formMessage = document.getElementById('form-message');
+      const formData = new FormData(form);
+
+      // Same field names as the Invoice model in models.py
+      const invoice = {
+        invoice_id: formData.get('invoice_id').trim(),
+        vendor_name: formData.get('vendor_name').trim(),
+        amount: Number(formData.get('amount')),
+        status: formData.get('status').toUpperCase()   // the table stores PENDING, PAID...
+      };
+
+      formMessage.textContent = '';
+      formMessage.className = '';
+      button.disabled = true;         // avoid saving twice on a double click
+
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(invoice)
+      })
+        .then(response => {
+          if (response.status === 409) {
+            throw new Error(`Invoice ID ${invoice.invoice_id} already exists.`);
+          }
+          if (!response.ok) {
+            throw new Error(`Could not save the invoice (API returned ${response.status}).`);
+          }
+          return response.json();
+        })
+        .then(created => {
+          formMessage.className = 'success';
+          formMessage.textContent = `Invoice ${created.invoice_id} added.`;
+          form.reset();
+          loadInvoices();             // show the new row
+        })
+        .catch(error => {
+          console.error('Error saving invoice:', error);
+          formMessage.textContent = error.message;
+        })
+        .finally(() => {
+          button.disabled = false;
+        });
+    });
+  </script>
+</body>
+</html>

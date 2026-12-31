@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "vendor": "Acme Supplies",
+    "amount": 5000,
+    "status": "PENDING"
+  },
+  {
+    "id": 2,
+    "vendor": "Globex Traders",
+    "amount": 24999.99,
+    "status": "PENDING"
+  },
+  {
+    "id": 3,
+    "vendor": "Initech Services",
+    "amount": 25000,
+    "status": "PENDING"
+  },
+  {
+    "id": 4,
+    "vendor": "Umbrella Logistics",
+    "amount": 60000,
+    "status": "PENDING"
+  },
+  {
+    "id": 5,
+    "vendor": "Stark Fabrication",
+    "amount": 100000,
+    "status": "PENDING"
+  },
+  {
+    "id": 6,
+    "vendor": "Wayne Industrial",
+    "amount": 100001,
+    "status": "PENDING"
+  },
+  {
+    "id": 7,
+    "vendor": null,
+    "amount": 18000,
+    "status": "PENDING"
+  },
+  {
+    "id": 8,
+    "vendor": "Hooli Cloud",
+    "amount": 142500,
+    "status": "PENDING"
+  },
+  {
+    "id": 9,
+    "vendor": "Pied Piper Labs",
+    "amount": 750,
+    "status": "PENDING"
+  },
+  {
+    "id": 10,
+    "vendor": "Soylent Foods",
+    "amount": 85000,
+    "status": "PENDING"
+  }
+]

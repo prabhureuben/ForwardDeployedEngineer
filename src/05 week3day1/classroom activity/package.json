@@ -1,0 +1,14 @@
+{
+  "name": "patient-classroom-activity",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node main.ts",
+    "add": "node add-patients.ts",
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
